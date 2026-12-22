@@ -24,10 +24,12 @@ const I18N_JS: &[u8] = include_bytes!("../static/i18n.js");
 const CORE_JS: &[u8] = include_bytes!("../static/core.js");
 const APP_JS: &[u8] = include_bytes!("../static/app.js");
 const STYLE: &[u8] = include_bytes!("../static/style.css");
+const ICON: &[u8] = include_bytes!("../static/icon.svg");
 
 const HTML: &str = "text/html; charset=utf-8";
 const JS: &str = "text/javascript; charset=utf-8";
 const CSS: &str = "text/css; charset=utf-8";
+const SVG: &str = "image/svg+xml";
 const TEXT: &str = "text/plain; charset=utf-8";
 
 const MAX_BODY: usize = 1_000_000;
@@ -133,10 +135,11 @@ fn route(req: &http::Request, app: &App) -> Reply {
         ("/core.js", true) => (200, JS, CORE_JS.to_vec()),
         ("/app.js", true) => (200, JS, APP_JS.to_vec()),
         ("/style.css", true) => (200, CSS, STYLE.to_vec()),
+        ("/icon.svg", true) => (200, SVG, ICON.to_vec()),
         ("/api/status", true) => status(app),
         ("/api/vault", true) => get_vault(req, app),
         ("/api/vault", false) if req.method == "PUT" => put_vault(req, app),
-        ("/" | "/i18n.js" | "/core.js" | "/app.js" | "/style.css" | "/api/status" | "/api/vault", false) => {
+        ("/" | "/i18n.js" | "/core.js" | "/app.js" | "/style.css" | "/icon.svg" | "/api/status" | "/api/vault", false) => {
             (405, TEXT, b"method not allowed".to_vec())
         }
         _ => (404, TEXT, b"not found".to_vec()),

@@ -1,17 +1,23 @@
-# TOTP Saver
+<p align="center"><img src="static/icon.svg" alt="" width="96" height="96"></p>
 
-A self-hosted backup of your two-factor (TOTP) codes that you can audit in an hour and that never talks to the internet.
+<h1 align="center">TOTP Saver</h1>
 
-Import your Google Authenticator export (or any `otpauth://` link), and get the same 6-digit codes in your browser, from your PC or your phone, on your own network. The vault is encrypted in the browser with your passphrase: the server only ever stores an encrypted blob.
+<p align="center">
+<b>English</b> · <a href="docs/README.fr.md">Français</a> · <a href="docs/README.es.md">Español</a> · <a href="docs/README.pt.md">Português</a> · <a href="docs/README.it.md">Italiano</a> · <a href="docs/README.de.md">Deutsch</a> · <a href="docs/README.ru.md">Русский</a> · <a href="docs/README.zh.md">中文</a> · <a href="docs/README.ja.md">日本語</a>
+</p>
 
-- **Small enough to read**: about 700 lines of Rust and 1,400 lines of plain JavaScript, HTML and CSS. No framework, no build step for the page.
-- **No dependencies**: the Rust standard library and the system SQLite (`libsqlite3` from Debian). `cargo tree` shows nothing but the project.
-- **No outbound connections**: the server has no code that opens a connection. The page can only talk to its own server (CSP `connect-src 'self'`). The container firewall drops everything that tries to go out and counts it.
-- **Encrypted at rest**: AES-256-GCM, key derived from your passphrase with PBKDF2-SHA256 (600,000 iterations), in the browser. Steal the container or its backup and you get one encrypted line, not even the list of your accounts.
-- **Light**: runs on 1 vCPU and 512 MB of RAM, uses about 4 MB. The heavy key derivation runs in your browser.
-- **9 languages**: English, French, Spanish, Portuguese, Italian, German, Russian, Chinese, Japanese (browser language by default).
+TOTP Saver keeps a copy of your two-factor codes on your own network. You import your Google Authenticator export or your `otpauth://` links, then read the same 6-digit codes in a browser, on your PC or your phone.
 
-> TOTP Saver is a backup and a second place to read your codes. Keep your authenticator app on your phone.
+Your browser encrypts the vault with your passphrase before sending it. The server stores one encrypted line and nothing else.
+
+- About 700 lines of Rust and 1,400 lines of JavaScript, HTML and CSS. You can read all of it in an hour.
+- No crates: the Rust standard library plus Debian's `libsqlite3`. `cargo tree` lists the project alone.
+- The server contains no code that opens a connection. The page may only talk to its own server (CSP `connect-src 'self'`). In the container, nftables drops and counts any packet that tries to leave.
+- AES-256-GCM, with a key derived from your passphrase by PBKDF2-SHA256 (600,000 iterations) in your browser. A stolen disk or backup gives one encrypted line, without even the account names.
+- 1 vCPU and 512 MB of RAM are enough. The service uses about 4 MB.
+- 9 languages: English, French, Spanish, Portuguese, Italian, German, Russian, Chinese, Japanese. The page follows your browser language.
+
+> Keep your authenticator app on your phone. TOTP Saver is a backup and a second place to read your codes.
 
 ## Install on Proxmox VE
 
@@ -21,32 +27,32 @@ On the Proxmox host, as root:
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/TukaLeHibou/totp-saver/main/ct/totp-saver.sh)"
 ```
 
-Read the script first: it is short and commented ([ct/totp-saver.sh](ct/totp-saver.sh)). It:
+Read [ct/totp-saver.sh](ct/totp-saver.sh) first. It is short and commented. The script:
 
-1. asks for the container ID, a fixed IP, your reverse proxy IP and (optionally) an admin IP for SSH;
-2. downloads the release archive **on the host** and checks its SHA-256;
-3. creates an unprivileged Debian 13 container (1 vCPU, 512 MB, 2 GB), installs `libsqlite3-0`, `nftables` and `unattended-upgrades`;
-4. installs the binary, the hardened systemd service and the firewall, then prints the **setup code**.
+1. asks for a container ID, a fixed IP, your reverse proxy IP and, if you want SSH, an admin IP;
+2. downloads the release archive on the host and checks its SHA-256;
+3. creates an unprivileged Debian 13 container (1 vCPU, 512 MB, 2 GB) with `libsqlite3-0`, `nftables` and `unattended-upgrades`;
+4. installs the binary, the systemd service and the firewall, then prints a setup code.
 
-Then point your reverse proxy (HAProxy, Nginx, Caddy, Traefik...) to `http://<container IP>:8080` **over HTTPS**. Browsers refuse to run WebCrypto on plain HTTP, so HTTPS is required, even on a LAN. Open the address, enter the setup code, choose a long passphrase (5-6 random words), import your accounts.
+Point your reverse proxy (HAProxy, Nginx, Caddy, Traefik...) to `http://<container IP>:8080` and serve it over HTTPS. Browsers disable WebCrypto on plain HTTP, even on a LAN. Open the HTTPS address, type the setup code, pick a passphrase of 5 or 6 random words and import your accounts.
 
-Update: `bash totp-saver.sh update <CTID>` (the host downloads and checks the new release, the container still never goes out).
+To update: `bash totp-saver.sh update <CTID>`. The host downloads and checks the new release. The container still sends nothing out.
 
-Every question can be answered in advance with environment variables, for a non-interactive install: see the top of the script.
+For an unattended install, set the answers as environment variables. The top of the script lists them.
 
 ## Import from Google Authenticator
 
-In Google Authenticator: menu > Transfer accounts > Export accounts. It shows one QR code per 10 accounts.
+In Google Authenticator, open the menu, then Transfer accounts > Export accounts. The app shows one QR code per 10 accounts.
 
-- **Paste the link**: scan the QR with any QR reader that shows the text (`otpauth-migration://offline?data=...`) and paste it in Import. One link per line.
-- **Or read the image**: on browsers that support it (Chrome on Android and macOS, Edge), Import > image reads the QR code locally, nothing is uploaded.
+- Scan the QR code with a reader that shows its text (`otpauth-migration://offline?data=...`) and paste the text in Import, one link per line.
+- Chrome on Android and macOS, and Edge, can also read a QR code from an image: Import > image. The page decodes it locally and uploads nothing.
 
-The export QR code contains all your secrets in clear text. Delete the screenshots or photos afterwards (and empty the trash), and pause automatic photo backup while you do it.
+That QR code holds all your secrets in clear text. Delete the screenshots or photos afterwards, empty the trash, and pause photo backup while you do it.
 
 ## How it works
 
 ```
-Browser (your passphrase never leaves it)            Container
+Browser (your passphrase stays here)                 Container
   PBKDF2-SHA256, 600k iterations                    totp-saver (Rust, user totp-saver)
    ├─ 256 bits: AES-256-GCM key ── encrypts ──┐       │
    └─ 256 bits: token (proof of passphrase)   │       │  SQLite: encrypted vault + token
@@ -56,47 +62,47 @@ Browser (your passphrase never leaves it)            Container
   PUT  /api/vault    encrypted vault    ────────────► token required (setup code the first time)
 ```
 
-- The two halves of the PBKDF2 output are independent: the token does not reveal the AES key.
-- The encrypted vault is only sent to whoever presents the token. Without the passphrase, guessing has to be done online, and the server allows 5 failures per 5 minutes.
-- The first vault can only be created with the one-time setup code printed by the installer, so nobody on your network can claim an empty instance.
-- The server keeps the last 50 versions of the vault. Changing the passphrase deletes them, so a leaked old passphrase opens nothing. SQLite `secure_delete` overwrites deleted data.
-- The page locks itself after 2 minutes without activity.
+- The key and the token come from separate halves of the PBKDF2 output. Knowing the token tells you nothing about the key.
+- The server sends the encrypted vault only to a client that presents the token. An attacker without your passphrase has to guess online, at 5 tries per 5 minutes.
+- Only the holder of the one-time setup code can create the first vault. Nobody else on your network can claim a fresh instance.
+- The server keeps the last 50 versions of the vault. A passphrase change deletes them, so an old leaked passphrase opens nothing. SQLite `secure_delete` overwrites the deleted pages.
+- The page locks after 2 minutes without activity.
 
 ## Check it yourself
 
-Inside the container:
+In the container:
 
 ```bash
-nft list chain inet totp_saver output     # "refused output" counter: must stay at 0
+nft list chain inet totp_saver output     # the "refused output" counter must stay at 0
 ss -tnp                                   # only connections from your reverse proxy
 strings /var/lib/totp-saver/vault.db | grep '^v1'   # encrypted lines only
 ```
 
-The firewall lets out only the `_apt` user (Debian updates). Everything else, including root and the `totp-saver` user, is dropped and counted. If you run commands that use the network inside the container yourself, they will show up in that counter too.
+The firewall lets out the `_apt` user, for Debian updates, and drops the rest, root and `totp-saver` included. Network commands you run yourself in the container will show up in that counter.
 
-Rebuild the release and compare: in a Debian 13 environment with `rustc cargo libsqlite3-dev`,
+To rebuild the release and compare, in Debian 13 with `rustc cargo libsqlite3-dev`:
 
 ```bash
 bash scripts/build-release.sh v1.0.0      # prints the SHA-256 of the archive and of the binary
 ```
 
-The build is reproducible: you should get the same SHA-256 as `SHA256SUMS` in the GitHub release.
+The build is reproducible. You should get the hashes from `SHA256SUMS` in the GitHub release.
 
-Run the tests (Debian 13, plus `nodejs curl sqlite3 strace`):
+To run the tests, in Debian 13 with `nodejs curl sqlite3 strace` as well:
 
 ```bash
 cargo test --offline                      # Rust unit tests
 node tests/core.test.js                   # RFC 4226/6238 vectors, Google export, encryption, translations
-bash tests/server.sh target/release/totp-saver   # 35 HTTP checks under strace: 0 connect()
+bash tests/server.sh target/release/totp-saver   # 36 HTTP checks under strace, 0 connect()
 ```
 
 ## Limits
 
-- You can audit this project, not Debian, the Rust compiler or your browser.
-- Your browser makes its own network calls (sync, safe browsing...). The page itself cannot.
-- If someone takes control of the running container, they could change the page to capture your passphrase the next time you open it. The firewall and the "reverse proxy only" rule are there to make that hard. Encryption at rest protects a stolen disk or backup, not a compromised live server.
-- If you lose your passphrase, the vault is lost. Keep a backup of your accounts elsewhere (Export in clear text, printed and stored safely, is one option).
-- Not an official community-scripts.org script: their catalog only accepts projects that are at least 6 months old with 1,000+ GitHub stars. The installer follows the same idea (one command on the host, unprivileged LXC).
+- You can audit this project. Debian, the Rust compiler and your browser are another matter.
+- Your browser makes its own network calls (sync, safe browsing). The page cannot.
+- An attacker who controls the running container could change the page and catch your passphrase the next time you open it. The firewall and the reverse-proxy-only rule make that hard. Encryption at rest protects a stolen disk or backup, not a live server under someone else's control.
+- Lose your passphrase and you lose the vault. Keep another backup: a clear-text export, printed and locked away, works.
+- community-scripts.org lists only projects older than 6 months with 1,000+ GitHub stars, so TOTP Saver is not part of it. The installer works the same way: one command on the host, one unprivileged LXC.
 
 ## Files
 
@@ -107,10 +113,12 @@ src/db.rs             SQLite through 12 libsqlite3 functions
 static/core.js        base32, Google export parser, TOTP/HOTP, encryption (no DOM, no network)
 static/app.js         interface (textContent only, never innerHTML)
 static/i18n.js        translations
+static/icon.svg       logo
 packaging/            systemd service, nftables template
 ct/totp-saver.sh      Proxmox VE installer and updater
 scripts/build-release.sh   reproducible release build
 tests/                Node and shell tests
+docs/                 this README in 8 more languages
 ```
 
 ## License

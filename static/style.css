@@ -7,7 +7,8 @@ body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: var(--fg); backg
 body.busy { cursor: progress; }
 main { max-width: 640px; margin: 0 auto; padding: 16px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-h1 { font-size: 1.4rem; margin: 8px 0; }
+h1 { font-size: 1.4rem; margin: 8px 0; display: flex; align-items: center; gap: 10px; }
+h1 img { border-radius: 6px; }
 h2 { font-size: 1.1rem; }
 #msg { min-height: 1.4em; color: var(--muted); }
 #msg.err { color: var(--err); }

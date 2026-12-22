@@ -42,6 +42,7 @@ expect "GET / answers" "$(code $URL/)" 200
 curl -s -D - -o /dev/null $URL/ | grep -q "^Content-Security-Policy: default-src 'none'.*connect-src 'self'" && ok "CSP header" || die "CSP header"
 expect "GET /app.js" "$(code $URL/app.js)" 200
 expect "GET /i18n.js" "$(code $URL/i18n.js)" 200
+expect "GET /icon.svg" "$(code $URL/icon.svg)" 200
 expect "unknown path" "$(code $URL/etc/passwd)" 404
 expect "path traversal" "$(code --path-as-is $URL/../../etc/passwd)" 404
 expect "POST / refused" "$(code -X POST $URL/)" 405
