@@ -1,0 +1,34 @@
+#!/usr/sbin/nft -f
+# TOTP Saver container firewall.
+# In : only the reverse proxy (web port) and, optionally, one admin IP (SSH).
+# Out: nothing, except Debian updates (processes running as the _apt user).
+#      The totp-saver service runs as its own user: it can never send anything out.
+# Check: nft list chain inet totp_saver output   > the "refused output" counter must stay at 0.
+# The installer replaces the PROXY, PORT and ADMIN_RULE markers (between @ signs) below.
+
+flush ruleset
+
+table inet totp_saver {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    iif "lo" accept
+    ct state established,related accept
+    icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
+    ip saddr @PROXY@ tcp dport @PORT@ accept
+    @ADMIN_RULE@
+    counter comment "refused input"
+  }
+
+  chain output {
+    type filter hook output priority 0; policy drop;
+    oif "lo" accept
+    ct state established,related accept
+    # IPv6 neighbor discovery (local link only) and kernel multicast reports
+    icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-solicit } accept
+    icmpv6 type { mld-listener-report, mld2-listener-report } drop
+    # Debian security updates: apt downloads as the unprivileged _apt user
+    meta skuid "_apt" accept
+    # Any other attempt to go out is counted here, then dropped: this counter must stay at 0
+    counter comment "refused output"
+  }
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>TOTP Saver</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/i18n.js" defer></script>
+<script src="/core.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>TOTP Saver</h1>
+    <label class="lang"><span data-i18n="lang">Language</span> <select id="lang"></select></label>
+  </header>
+  <p id="msg" role="status"></p>
+
+  <section id="v-create" hidden>
+    <h2 data-i18n="create.h2">Create your vault</h2>
+    <p data-i18n="create.p"></p>
+    <form id="f-create">
+      <label><span data-i18n="create.setup">Setup code</span>
+        <input type="text" id="c-setup" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+      <small data-i18n="create.setupHelp"></small>
+      <label><span data-i18n="create.pass">Passphrase</span> <input type="password" id="c-pass" autocomplete="new-password" required></label>
+      <label><span data-i18n="create.pass2">Confirm passphrase</span> <input type="password" id="c-pass2" autocomplete="new-password" required></label>
+      <button data-i18n="create.btn">Create</button>
+    </form>
+  </section>
+
+  <section id="v-unlock" hidden>
+    <form id="f-unlock">
+      <label><span data-i18n="unlock.pass">Passphrase</span> <input type="password" id="u-pass" autocomplete="current-password" required></label>
+      <button data-i18n="unlock.btn">Unlock</button>
+    </form>
+  </section>
+
+  <section id="v-main" hidden>
+    <div class="bar">
+      <input type="search" id="filter" data-i18n-placeholder="bar.filter" autocomplete="off">
+      <span id="count"></span>
+      <button id="b-lock" type="button" data-i18n="bar.lock">Lock</button>
+    </div>
+    <ul id="list"></ul>
+
+    <details>
+      <summary data-i18n="import.sum">Import</summary>
+      <p data-i18n="import.p"></p>
+      <form id="f-import">
+        <textarea id="i-text" rows="5" spellcheck="false" autocomplete="off"></textarea>
+        <button data-i18n="import.btn">Import</button>
+      </form>
+      <label class="file"><span data-i18n="import.image"></span> <input type="file" id="i-image" accept="image/*"></label>
+    </details>
+
+    <details>
+      <summary data-i18n="export.sum">Export in clear text</summary>
+      <p data-i18n="export.p"></p>
+      <button id="b-export" type="button" data-i18n="export.btn">Show</button>
+      <textarea id="e-text" rows="6" readonly hidden></textarea>
+    </details>
+
+    <details>
+      <summary data-i18n="pass.sum">Change passphrase</summary>
+      <form id="f-pass">
+        <label><span data-i18n="pass.old">Current passphrase</span> <input type="password" id="p-old" autocomplete="current-password" required></label>
+        <label><span data-i18n="pass.new">New passphrase</span> <input type="password" id="p-new" autocomplete="new-password" required></label>
+        <label><span data-i18n="pass.new2">Confirm new passphrase</span> <input type="password" id="p-new2" autocomplete="new-password" required></label>
+        <button data-i18n="pass.btn">Change</button>
+      </form>
+    </details>
+  </section>
+
+  <footer data-i18n="footer"></footer>
+</main>
+</body>
+</html>

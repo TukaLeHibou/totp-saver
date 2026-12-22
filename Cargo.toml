@@ -1,0 +1,18 @@
+[package]
+name = "totp-saver"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.85"   # rustc shipped by Debian 13
+description = "Self-hosted, auditable TOTP vault: plain HTML front end, Rust + SQLite back end, no outbound connections"
+license = "MIT"
+repository = "https://github.com/TukaLeHibou/totp-saver"
+
+# No dependencies: Rust standard library + the system libsqlite3.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

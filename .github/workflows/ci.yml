@@ -1,0 +1,60 @@
+# Tests on every push. On a version tag (v*), builds the release archive in Debian 13
+# with scripts/build-release.sh and publishes it with its SHA256SUMS.
+# Only official GitHub actions are used (actions/checkout, actions/upload-artifact, actions/download-artifact).
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: debian:13
+      options: --cap-add=SYS_PTRACE --security-opt seccomp=unconfined
+    steps:
+      - name: Debian packages
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends rustc cargo libsqlite3-dev nodejs curl sqlite3 strace procps binutils shellcheck ca-certificates git
+      - uses: actions/checkout@v4
+      - name: Rust tests
+        run: cargo test --locked --offline
+      - name: Browser logic tests
+        run: node tests/core.test.js
+      - name: Shell scripts
+        run: shellcheck -S warning ct/totp-saver.sh tests/server.sh scripts/build-release.sh
+      - name: Release build
+        run: bash scripts/build-release.sh "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+      - name: Server tests (under strace, 0 connect expected)
+        run: bash tests/server.sh target/release/totp-saver
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Check the tag matches the archive
+        run: test -f "dist/totp-saver-${GITHUB_REF_NAME}-linux-amd64.tar.gz"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
+            --notes "Built in Debian 13 by scripts/build-release.sh. Check: sha256sum -c SHA256SUMS. The build is reproducible: rebuild and compare."

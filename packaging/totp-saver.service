@@ -1,0 +1,40 @@
+[Unit]
+Description=TOTP Saver (self-hosted TOTP vault, LAN only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=totp-saver
+Group=totp-saver
+Environment=TOTP_SAVER_BIND=0.0.0.0:8080
+Environment=TOTP_SAVER_DB=/var/lib/totp-saver/vault.db
+ExecStart=/usr/local/bin/totp-saver
+Restart=on-failure
+
+# Database in /var/lib/totp-saver (created by systemd, readable by totp-saver only)
+StateDirectory=totp-saver
+StateDirectoryMode=0700
+UMask=0077
+
+# Hardening: read-only system, no privileges, no new code at runtime
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+MemoryMax=64M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target
