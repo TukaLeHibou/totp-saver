@@ -18,7 +18,7 @@
 set -euo pipefail
 
 REPO="TukaLeHibou/totp-saver"
-VERSION="${VERSION:-v1.0.0}"
+VERSION="${VERSION:-v1.0.1}"
 
 c_ok=$'\e[32m'; c_warn=$'\e[33m'; c_err=$'\e[31m'; c_dim=$'\e[2m'; c_off=$'\e[0m'
 msg()  { echo "${c_ok}>${c_off} $*"; }
