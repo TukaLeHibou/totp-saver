@@ -18,7 +18,7 @@
 |---|---|
 | 🔒 **Шифрование в браузере** | AES-256-GCM, ключ из PBKDF2-SHA256 (600k). Сервер хранит одну зашифрованную строку. |
 | 🚫 **Без интернета** | Нет исходящего кода, CSP `connect-src 'self'` и файрвол, который блокирует и считает любой выход наружу. |
-| 🔍 **Проверяемый** | ~700 строк Rust, ~1 400 строк JS/HTML/CSS, ноль crates, воспроизводимая сборка. |
+| 🔍 **Проверяемый** | ~700 строк Rust, ~1 800 строк JS/HTML/CSS, ноль crates, воспроизводимая сборка. |
 | 🪶 **Лёгкий** | 1 vCPU, 512 МБ ОЗУ. Сервис занимает ~4 МБ. |
 | 🌍 **9 языков** | EN, FR, ES, PT, IT, DE, RU, ZH, JA. |
 
@@ -42,7 +42,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/TukaLeHibou/totp-saver/m
 
 ## Импорт из Google Authenticator
 
-Меню > Перенести аккаунты > Экспорт. Каждый QR-код содержит до 10 аккаунтов. Скопируйте его текст (`otpauth-migration://...`) в «Импорт» или загрузите скриншот в браузере, который читает QR-коды (Chrome на Android/macOS, Edge). Потом удалите скриншоты.
+Меню > Перенести аккаунты > Экспорт. Каждый QR-код содержит до 10 аккаунтов. Скопируйте его текст (`otpauth-migration://...`) в «Импорт» или выберите скриншоты: страница сама их прочитает, в любом браузере. Потом удалите скриншоты.
 
 ## Безопасность
 
@@ -56,8 +56,8 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/TukaLeHibou/totp-saver/m
 
 ```bash
 nft list chain inet totp_saver output         # в контейнере: "refused output" остаётся 0
-bash scripts/build-release.sh v1.0.1          # тот же SHA-256, что у релиза на GitHub
-bash tests/server.sh target/release/totp-saver   # 36 проверок под strace, 0 connect()
+bash scripts/build-release.sh v1.0.2          # тот же SHA-256, что у релиза на GitHub
+bash tests/server.sh target/release/totp-saver   # 37 проверок под strace, 0 connect()
 ```
 
 ## Ограничения

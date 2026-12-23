@@ -18,7 +18,7 @@
 set -euo pipefail
 
 REPO="TukaLeHibou/totp-saver"
-VERSION="${VERSION:-v1.0.1}"
+VERSION="${VERSION:-v1.0.2}"
 APP="TOTP Saver"
 BACKTITLE="Proxmox VE - $APP $VERSION"
 

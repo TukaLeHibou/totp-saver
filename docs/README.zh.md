@@ -18,7 +18,7 @@
 |---|---|
 | 🔒 **浏览器内加密** | AES-256-GCM，密钥由 PBKDF2-SHA256（60 万次）派生。服务器只保存一行密文。 |
 | 🚫 **从不联网** | 没有外发代码，CSP `connect-src 'self'`，防火墙会拦截并计数任何外发流量。 |
-| 🔍 **可审计** | 约 700 行 Rust，约 1,400 行 JS/HTML/CSS，零 crate，可复现构建。 |
+| 🔍 **可审计** | 约 700 行 Rust，约 1,800 行 JS/HTML/CSS，零 crate，可复现构建。 |
 | 🪶 **轻量** | 1 vCPU，512 MB 内存。服务约占 4 MB。 |
 | 🌍 **9 种语言** | EN、FR、ES、PT、IT、DE、RU、ZH、JA。 |
 
@@ -42,7 +42,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/TukaLeHibou/totp-saver/m
 
 ## 从 Google Authenticator 导入
 
-菜单 > 转移账号 > 导出。每个二维码最多包含 10 个账户。把二维码的文本（`otpauth-migration://...`）复制到“导入”，或在能识别二维码的浏览器（Android/macOS 上的 Chrome、Edge）中载入截图。完成后删除截图。
+菜单 > 转移账号 > 导出。每个二维码最多包含 10 个账户。把二维码的文本（`otpauth-migration://...`）复制到“导入”，或直接选择截图：页面自己识别，任何浏览器都行。完成后删除截图。
 
 ## 安全
 
@@ -56,8 +56,8 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/TukaLeHibou/totp-saver/m
 
 ```bash
 nft list chain inet totp_saver output         # 在容器中："refused output" 保持为 0
-bash scripts/build-release.sh v1.0.1          # 与 GitHub 发布包的 SHA-256 相同
-bash tests/server.sh target/release/totp-saver   # strace 下 36 项检查，0 次 connect()
+bash scripts/build-release.sh v1.0.2          # 与 GitHub 发布包的 SHA-256 相同
+bash tests/server.sh target/release/totp-saver   # strace 下 37 项检查，0 次 connect()
 ```
 
 ## 局限

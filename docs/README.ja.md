@@ -18,7 +18,7 @@
 |---|---|
 | 🔒 **ブラウザで暗号化** | AES-256-GCM、鍵は PBKDF2-SHA256 (60 万回) で導出。サーバーには暗号化された 1 行だけ。 |
 | 🚫 **オフライン** | 外部への通信コードなし、CSP `connect-src 'self'`、外向きの通信はファイアウォールが破棄してカウント。 |
-| 🔍 **監査できる** | Rust 約 700 行、JS/HTML/CSS 約 1,400 行、crate ゼロ、再現可能なビルド。 |
+| 🔍 **監査できる** | Rust 約 700 行、JS/HTML/CSS 約 1,800 行、crate ゼロ、再現可能なビルド。 |
 | 🪶 **軽量** | 1 vCPU、メモリ 512 MB。サービスの使用量は約 4 MB。 |
 | 🌍 **9 言語** | EN、FR、ES、PT、IT、DE、RU、ZH、JA。 |
 
@@ -42,7 +42,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/TukaLeHibou/totp-saver/m
 
 ## Google Authenticator からの取り込み
 
-メニュー >「アカウントを移行」>「エクスポート」。QR コード 1 つに最大 10 アカウントが入ります。QR のテキスト (`otpauth-migration://...`) を「取り込み」に貼るか、QR を読めるブラウザ (Android/macOS の Chrome、Edge) でスクリーンショットを読み込みます。終わったらスクリーンショットを削除してください。
+メニュー >「アカウントを移行」>「エクスポート」。QR コード 1 つに最大 10 アカウントが入ります。QR のテキスト (`otpauth-migration://...`) を「取り込み」に貼るか、スクリーンショットを選びます。どのブラウザでもページ自身が読み取ります。終わったらスクリーンショットを削除してください。
 
 ## セキュリティ
 
@@ -56,8 +56,8 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/TukaLeHibou/totp-saver/m
 
 ```bash
 nft list chain inet totp_saver output         # コンテナ内で "refused output" が 0 のまま
-bash scripts/build-release.sh v1.0.1          # GitHub リリースと同じ SHA-256
-bash tests/server.sh target/release/totp-saver   # strace 下で 36 項目、connect() は 0 回
+bash scripts/build-release.sh v1.0.2          # GitHub リリースと同じ SHA-256
+bash tests/server.sh target/release/totp-saver   # strace 下で 37 項目、connect() は 0 回
 ```
 
 ## 制限

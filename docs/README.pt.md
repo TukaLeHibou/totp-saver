@@ -18,7 +18,7 @@
 |---|---|
 | 🔒 **Cifrado no navegador** | AES-256-GCM, chave derivada com PBKDF2-SHA256 (600k). O servidor guarda uma linha cifrada. |
 | 🚫 **Nunca online** | Nenhum código de saída, CSP `connect-src 'self'` e uma firewall que bloqueia e conta qualquer saída. |
-| 🔍 **Auditável** | ~700 linhas de Rust, ~1.400 de JS/HTML/CSS, zero crates, compilação reprodutível. |
+| 🔍 **Auditável** | ~700 linhas de Rust, ~1.800 de JS/HTML/CSS, zero crates, compilação reprodutível. |
 | 🪶 **Leve** | 1 vCPU, 512 MB de RAM. O serviço usa ~4 MB. |
 | 🌍 **9 idiomas** | EN, FR, ES, PT, IT, DE, RU, ZH, JA. |
 
@@ -42,7 +42,7 @@ Atualizar: `bash totp-saver.sh update <CTID>`
 
 ## Importar do Google Authenticator
 
-Menu > Transferir contas > Exportar. Cada código QR contém até 10 contas. Copie o texto (`otpauth-migration://...`) para Importar, ou carregue uma captura onde o navegador saiba ler códigos QR (Chrome no Android/macOS, Edge). Apague as capturas depois.
+Menu > Transferir contas > Exportar. Cada código QR contém até 10 contas. Copie o texto (`otpauth-migration://...`) para Importar, ou escolha as capturas: a página lê-as sozinha, em qualquer navegador. Apague as capturas depois.
 
 ## Segurança
 
@@ -56,8 +56,8 @@ Menu > Transferir contas > Exportar. Cada código QR contém até 10 contas. Cop
 
 ```bash
 nft list chain inet totp_saver output         # no contentor: "refused output" fica em 0
-bash scripts/build-release.sh v1.0.1          # mesmo SHA-256 que a release no GitHub
-bash tests/server.sh target/release/totp-saver   # 36 verificações sob strace, 0 connect()
+bash scripts/build-release.sh v1.0.2          # mesmo SHA-256 que a release no GitHub
+bash tests/server.sh target/release/totp-saver   # 37 verificações sob strace, 0 connect()
 ```
 
 ## Limites
