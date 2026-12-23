@@ -234,19 +234,38 @@
     $("i-text").value = "";
   }));
 
-  // QR code image: read by the browser itself (BarcodeDetector), nothing is uploaded.
-  $("i-image").addEventListener("change", guard(async () => {
-    const file = $("i-image").files[0];
-    $("i-image").value = "";
-    if (!file) return;
-    if (!("BarcodeDetector" in window)) throw fail("msg.noDetector");
-    const detector = new BarcodeDetector({ formats: ["qr_code"] });
+  // QR code images, read in the page itself: nothing is uploaded.
+  // qr.js reads screenshots everywhere; BarcodeDetector, when the browser has one, is tried first.
+  async function readQr(file) {
     const bitmap = await createImageBitmap(file);
-    const codes = await detector.detect(bitmap);
-    bitmap.close();
-    const links = codes.map((c) => c.rawValue).filter((v) => /^otpauth(-migration)?:\/\//.test(v));
-    if (!links.length) throw fail("msg.noQr");
-    await importText(links.join("\n"));
+    try {
+      if ("BarcodeDetector" in window) {
+        try {
+          const codes = await new BarcodeDetector({ formats: ["qr_code"] }).detect(bitmap);
+          if (codes.length) return codes.map((c) => c.rawValue);
+        } catch { /* fall back to qr.js */ }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(bitmap, 0, 0);
+      const text = QR.decode(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      return text ? [text] : [];
+    } finally {
+      bitmap.close();
+    }
+  }
+
+  $("i-image").addEventListener("change", guard(async () => {
+    const files = [...$("i-image").files];
+    $("i-image").value = "";
+    if (!files.length) return;
+    const links = [];
+    for (const file of files) links.push(...(await readQr(file)));
+    const found = links.filter((v) => /^otpauth(-migration)?:\/\//.test(v));
+    if (!found.length) throw fail("msg.noQr");
+    await importText(found.join("\n"));
   }));
 
   $("list").addEventListener("click", guard(async (e) => {

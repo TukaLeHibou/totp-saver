@@ -43,6 +43,7 @@ curl -s -D - -o /dev/null $URL/ | grep -q "^Content-Security-Policy: default-src
 expect "GET /app.js" "$(code $URL/app.js)" 200
 expect "GET /i18n.js" "$(code $URL/i18n.js)" 200
 expect "GET /icon.svg" "$(code $URL/icon.svg)" 200
+expect "GET /qr.js" "$(code $URL/qr.js)" 200
 expect "unknown path" "$(code $URL/etc/passwd)" 404
 expect "path traversal" "$(code --path-as-is $URL/../../etc/passwd)" 404
 expect "POST / refused" "$(code -X POST $URL/)" 405

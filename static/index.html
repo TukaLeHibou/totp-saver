@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/style.css">
 <script src="/i18n.js" defer></script>
 <script src="/core.js" defer></script>
+<script src="/qr.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -55,7 +56,7 @@
         <textarea id="i-text" rows="5" spellcheck="false" autocomplete="off"></textarea>
         <button data-i18n="import.btn">Import</button>
       </form>
-      <label class="file"><span data-i18n="import.image"></span> <input type="file" id="i-image" accept="image/*"></label>
+      <label class="file"><span data-i18n="import.image"></span> <input type="file" id="i-image" accept="image/*" multiple></label>
     </details>
 
     <details>

@@ -5,7 +5,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     tags: ["v*"]
   pull_request:
 
@@ -22,12 +22,14 @@ jobs:
       - name: Debian packages
         run: |
           apt-get update -qq
-          apt-get install -y -qq --no-install-recommends rustc cargo libsqlite3-dev nodejs curl sqlite3 strace procps binutils shellcheck ca-certificates git
+          apt-get install -y -qq --no-install-recommends rustc cargo libsqlite3-dev nodejs curl sqlite3 strace procps binutils qrencode shellcheck ca-certificates git
       - uses: actions/checkout@v4
       - name: Rust tests
         run: cargo test --locked --offline
       - name: Browser logic tests
         run: node tests/core.test.js
+      - name: QR reader tests
+        run: node tests/qr.test.js
       - name: Shell scripts
         run: shellcheck -S warning ct/totp-saver.sh tests/server.sh scripts/build-release.sh
       - name: Release build
